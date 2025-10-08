@@ -12,6 +12,10 @@ public class PlayerController : MonoBehaviour
     private Rigidbody rb;
     public int score;
     public AudioSource coinSound;
+    private float timer = 0f;
+    public TMP_Text timerText;
+    private bool timerStarted = false;
+
 
     // Start is called before the first frame update
     void Start()
@@ -25,21 +29,11 @@ public class PlayerController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        float moveHorizontal = Input.GetAxis("Horizontal");
-        float moveVertical = Input.GetAxis("Vertical");
-
-        Vector3 inputDir = new Vector3(moveHorizontal, 0f, moveVertical);
-        inputDir = Vector3.ClampMagnitude(inputDir, 1f); // Normalize diagonal input
-
-        Vector3 targetVelocity = inputDir * speed;
-
-        // Smoothly accelerate towards target velocity
-        rb.velocity = Vector3.Lerp(rb.velocity, targetVelocity, 10f * Time.deltaTime);
-
-        // When no input, decelerate faster by lerping towards zero velocity
-        if (inputDir.magnitude < 0.1f)
+        // Update timer only if game not finished and timer has started
+        if (winText.text == "" && timerStarted)
         {
-            rb.velocity = Vector3.Lerp(rb.velocity, Vector3.zero, 15f * Time.deltaTime);
+            timer += Time.deltaTime;
+            UpdateTimerText();
         }
 
         // Restart level
@@ -53,6 +47,27 @@ public class PlayerController : MonoBehaviour
             Application.Quit();
         }
     }
+
+
+    void FixedUpdate()
+    {
+        float moveHorizontal = Input.GetAxis("Horizontal");
+        float moveVertical = Input.GetAxis("Vertical");
+
+        Vector3 inputDir = new Vector3(moveHorizontal, 0f, moveVertical);
+        inputDir = Vector3.ClampMagnitude(inputDir, 1f);
+
+        // Start timer when player moves for the first time
+        if (!timerStarted && inputDir.magnitude > 0)
+        {
+            timerStarted = true;
+        }
+
+        Vector3 movement = inputDir * speed * Time.fixedDeltaTime;
+        rb.MovePosition(rb.position + movement);
+    }
+
+
 
 
 
@@ -77,13 +92,22 @@ public class PlayerController : MonoBehaviour
 
     }
 
+    void UpdateTimerText()
+    {
+        int minutes = Mathf.FloorToInt(timer / 60);
+        int seconds = Mathf.FloorToInt(timer % 60);
+        int milliseconds = Mathf.FloorToInt((timer * 1000) % 1000);
+
+        timerText.text = string.Format("Time: {0:00}:{1:00}.{2:000}", minutes, seconds, milliseconds);
+    }
+
     void SetscoreText()
     {
         scoreText.text = "Score:" + score.ToString();
 
         if (score >= 30)
         {
-            winText.text = "gg u good. press R to restart or Esc to cry";
+            winText.text = "gg u good. press R to restart or Esc to cry\nFinal Time: " + timerText.text;
         }
     }
 }

@@ -26,6 +26,12 @@ public class MainMenu : MonoBehaviour
         UnityEngine.SceneManagement.SceneManager.LoadScene("Level");
     }
 
+    public void HardButton()
+    {
+        UnityEngine.SceneManagement.SceneManager.LoadScene("LevelHard");
+    }
+
+
     public void AboutButton()
     {
         MainMenuCanvas.SetActive(false);
